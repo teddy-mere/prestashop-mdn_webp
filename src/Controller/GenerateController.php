@@ -29,6 +29,22 @@ class GenerateController extends FrameworkBundleAdminController
                 'name' => 'Image Slider',
                 'module' => 'ps_imageslider',
                 'path' => _PS_MODULE_DIR_."ps_imageslider".DIRECTORY_SEPARATOR."images".DIRECTORY_SEPARATOR."*.{jpg,JPG,jpeg,JPEG,png,PNG}"
+            ],
+            'logos' => [
+                'name' => 'Logos (header, mail, invoice, stores)',
+                'callback' => function () { return \ConvertToWebp::doForLogos(); }
+            ],
+            'descriptions' => [
+                'name' => 'Images in descriptions (products, categories, CMS pages, brands, suppliers)',
+                'callback' => function () { return \ConvertToWebp::doForAllDescriptions(); }
+            ],
+            'cms_folder' => [
+                'name' => 'Uploaded editor images (img/cms)',
+                'callback' => function () { return \ConvertToWebp::doForDirectory(_PS_IMG_DIR_ . 'cms'); }
+            ],
+            'custom_dirs' => [
+                'name' => 'Custom folders - see settings below',
+                'callback' => function () { return \ConvertToWebp::doForCustomDirectories(); }
             ]
         ];
 
@@ -50,6 +66,19 @@ class GenerateController extends FrameworkBundleAdminController
             $this->addFlash("success", "Quality setting updated");
         }
 
+        if(\Tools::isSubmit("save_extra_dirs")) {
+            $lines = preg_split('/\r\n|\r|\n/', (string) \Tools::getValue('extra_dirs'));
+            $clean = [];
+            foreach ($lines as $line) {
+                $line = trim($line);
+                if ($line !== '' && strpos($line, '..') === false) {
+                    $clean[] = $line;
+                }
+            }
+            Configuration::updateValue("MDN_WEBP_EXTRA_DIRS", implode("\n", $clean));
+            $this->addFlash("success", "Custom folders updated");
+        }
+
         if(\Tools::isSubmit("generate_product")) {
             $product =  new \Product(\Tools::getValue('product'));
             $images =  $product->getImages(1);
@@ -69,21 +98,28 @@ class GenerateController extends FrameworkBundleAdminController
             $supports = $this->getSupports();
             if(!empty($supports[\Tools::getValue("type")])) {
                 $support = $supports[\Tools::getValue("type")];
-
-                if(!is_array($support['path']))
-                    $support['path'] = [$support['path']];
+                @set_time_limit(0);
 
                 $images = [];
-                foreach ($support['path'] as $path) {
-                    $destination = \ConvertToWebp::doForPath($path);
-                    foreach ($destination as $item) {
-                        $images[] = $item;
+                if (!empty($support['callback'])) {
+                    $images = call_user_func($support['callback']);
+                } else {
+                    if(!is_array($support['path']))
+                        $support['path'] = [$support['path']];
+
+                    foreach ($support['path'] as $path) {
+                        $destination = \ConvertToWebp::doForPath($path);
+                        foreach ($destination as $item) {
+                            $images[] = $item;
+                        }
                     }
                 }
 
-                $this->addFlash("success", "Generated for ".$support['name']." : <ul>
-                ".implode("", array_map(function ($v) { return "<li>".$v."</li>";}, $images))."
-                 </ul>");
+                $total = count($images);
+                $shown = array_slice($images, 0, 50);
+                $this->addFlash("success", "Generated for ".$support['name']." (".$total." file(s)) : <ul>
+                ".implode("", array_map(function ($v) { return "<li>".\Tools::safeOutput($v)."</li>";}, $shown))."
+                 </ul>".($total > 50 ? "... and ".($total - 50)." more" : ""));
             }
             else
                 $this->addFlash("error", "This support isn't compatible");
@@ -103,6 +139,7 @@ class GenerateController extends FrameworkBundleAdminController
         return $this->render('@Modules/mdn_webp/views/templates/admin/webp.html.twig', [
             'supports' => $this->getSupports(),
             'quality' => Configuration::get("MDN_WEBP_QUALITY", null, null, null, 80),
+            'extra_dirs' => Configuration::get("MDN_WEBP_EXTRA_DIRS"),
             'categories' => $categories,
             'products' => $products,
             'product_generate_url' => $product_generate_url

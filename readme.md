@@ -23,6 +23,11 @@ produit.png et produit.webp existent sur le serveur. Votre client a un navigateu
  
 Plus de details : [https://maisondunet.com/blog/e-commerce/module-prestashop-webp-optimisations-images/](https://maisondunet.com/blog/e-commerce/module-prestashop-webp-optimisations-images/)
 
+### Nouveautés de la 1.1.0
+- **Logos** : logo principal, mail, facture et logo des magasins (toutes boutiques en multiboutique)
+- **Images dans les descriptions** (produits, catégories, pages CMS, marques, fournisseurs) : converties automatiquement à l'enregistrement, et en masse via le panneau WebP
+- **Uploads de l'éditeur** (`img/cms`) et **dossiers personnalisés** : un dossier par ligne dans le panneau WebP, sous-dossiers inclus
+
 ------------------------------------
 
 ## 🇺🇸 How it works ? 

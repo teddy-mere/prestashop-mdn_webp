@@ -13,7 +13,7 @@
                     <div class="card-block row">
                         <div class="card-text">
                             <div class="alert alert-info">
-                                Content generated with web-p need to be configured. For now, only Image Slider & Category are supported. You can add your own support in GenerateController.<br/>
+                                Supported: Image Slider, Categories, Logos, images inserted in descriptions, editor uploads (img/cms) and any custom folder (see "Custom folders" below). New or updated descriptions are converted automatically on save.<br/>
                                 Also, if your server is slow, or if you have a lot of image, it could be terminated earlier by a timer. If it's the case, use the One by One generator.
                             </div>
                             <div class="form-group">
@@ -110,6 +110,27 @@
                     </form>
                 </div>
             </div>
+
+            <form method="post" class="form-horizontal">
+                <div class="card">
+                    <h3 class="card-header">
+                        <i class="material-icons">settings</i> Custom folders (Module, theme assets...)
+                    </h3>
+                    <div class="card-block row">
+                        <div class="card-text">
+                            <div class="form-group">
+                                <label for="extra_dirs">One folder per line, relative to the shop root. Sub-folders are scanned.</label>
+                                <textarea name="extra_dirs" id="extra_dirs" rows="5" class="form-control">{{ extra_dirs }}</textarea>
+                                <div class="alert alert-info">
+                                    To find the right folder, right-click a slide image on the front office, "Copy image address", and keep the path after your domain name, without the file name.
+                                    Then choose "Custom folders" in the Bulk Generator above.
+                                </div>
+                            </div>
+                            <button name="save_extra_dirs" type="submit" class="btn btn-primary">Save folders</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
 
             <form method="post" class="form-horizontal">
                 <div class="card">
